@@ -5,6 +5,8 @@
 #include <sys/wait.h>
 #include <unistd.h>
 
+// splits the line into arguments and runs curl through exec
+// this should not return anything
 void run_curl(char *line, int linenum) {
 	char *argv[8];
 	char *file = strtok(line, " \r\n");
@@ -33,6 +35,7 @@ void run_curl(char *line, int linenum) {
 	exit(1);
 }
 
+// spawn a child for each line - called by process_file
 int spawn(char *line, int linenum) {
 	pid_t pid = fork();
 
@@ -50,6 +53,7 @@ int spawn(char *line, int linenum) {
 	return 0;
 }
 
+// processes every line - if more download requests made, additional requests made
 void process_file(FILE *fp, int processmax) {
 	char *line = NULL;
 	size_t size = 0;
@@ -72,18 +76,8 @@ void process_file(FILE *fp, int processmax) {
 		active--;
 	}
 }
-	
 
-long convertstrtoint(char *str) {
-	char *end;
-	errno = 0;
-	long val = strtol(str, &end, 10);
-	if (errno != 0 || end == str || val <= 0) {
-		return -1;
-	}
-	return val;
-}
-
+// takes in command line inputs and opens file to beginning processing lines and urls
 int main(int argc, char *argv[]) {
 	FILE *fp;
 	long processmax;
@@ -92,11 +86,9 @@ int main(int argc, char *argv[]) {
 		fprintf(stderr, "not enough arguments");
 		exit(1);
 	}
-	processmax = convertstrtoint(argv[2]);
-	if (processmax == -1) {
-		fprintf(stderr, "number of processes must be positive");
-		exit(1);
-	}
+	char *end;
+	processmax = strtol(argv[2], &end, 10);
+	
 	fp = fopen(argv[1], "r");
 	if (fp == NULL) {
 		perror(argv[1]);
