@@ -51,8 +51,8 @@ int spawn(char *line, int linenum) {
 }
 
 void process_file(FILE *fp, int processmax) {
-	char *line;
-	size_t size;
+	char *line = NULL;
+	size_t size = 0;
 	int active = 0;
 	int linenum = 0;
 
@@ -102,6 +102,8 @@ int main(int argc, char *argv[]) {
 		perror(argv[1]);
 		exit(1);
 	}
-
+	process_file(fp, (int)processmax);
+	fclose(fp);
+	return 0;
 
 }
